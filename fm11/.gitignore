@@ -1,0 +1,6 @@
+bin/
+build/
+diskimage/*
+!diskimage/README.md
+thirdparty/*
+!thirdparty/README.md

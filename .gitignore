@@ -11,6 +11,7 @@ command/comint.err
 command/*.map
 command/*.MAP
 command/support.err
+drbio/*.err
 command/bin/*
 bin/drbio.sys
 bin/drdos.sys

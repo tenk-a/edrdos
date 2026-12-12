@@ -1,3 +1,41 @@
+# Enhanced DR-DOS for FM-11
+
+このフォークは Enhanced DR-DOS (SvarDOS/edrdos) の富士通 FM-11 EX/BS への移植版です。  
+AI (Claude code, Codex) を用いて作業しています。
+
+DOS 本体 (drbio、drdos、command) は元のままビルドし、FM-11 用の起動部と BIOS は
+[MS-DOS v4.0 の FM-11 版](https://github.com/tenk-a/MS-DOS) と同じものを使います。
+
+FM-11 用のファイルは [fm11/](fm11/) にあります。
+ディスクイメージと使い方は [fm11/README.md](fm11/README.md)、
+ビルドは [fm11/doc/build.md](fm11/doc/build.md) です。
+
+エミュレータは nanno-net MIYAZAKI氏の FM11.exe で動作確認しています。
+
+## 実機
+
+実機に関しては、5インチ 2HD 版のみ確認。  
+
+FM-11 の 5インチ 2HD は、シリンダ 0 が単密 128バイト x 26 セクタ、
+が必須という特殊なモノであるため、[dskimg_w](https://github.com/tenk-a/fm-7-11-misc/tools/dskimg/README.md) というツールを作って、
+PC-98 の 5インチドライブで書き込んで作成しています。  
+
+```
+dskimg_w --format ed11xtdv.d77 b: 
+```
+
+他に FM-11 用と PCAT 用がありますが、PCATは実機なく全く未確認です。
+
+## drivewire
+
+drivewire という仕組みで、ホストコンピュータとシリアル(RS-232C)接続し、
+ホストのdiskイメージを外部ストレージとして使うことが出来ます。
+
+FM-11 は 19200 bps でフロッピーよりもおそいですが、
+30MB ほどの HDD 的 DISKイメージにアクセス可能です。  
+詳しくは [fm-7-11-misc/doc/drivewire.md](https://github.com/tenk-a/fm-7-11-misc/doc/drivewire.md) を参照のこと。
+
+-----------------------------------------------------------------------------------------
 # Enhanced DR-DOS kernel and command interpreter
 
 This project maintains the sources of the Enhanced DR-DOS (EDR) kernel
