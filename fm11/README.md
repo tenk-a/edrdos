@@ -16,7 +16,7 @@ Enhanced DR-DOS (SvarDOS/edrdos) の FM-11 EX/BS (8088) 移植版。
 | `ed11wddv` (`ed10wddv`) | ツール入り。広いメモリ + DOS/V で起動                             |
 | `ed11dwbt` (`ed10dwbt`) | ホストの DriveWire のディスクを C: にして使う起動ディスク         |
 
-2D は `ed10base` だけ作ってある。
+2D は `ed10base` と `ed10dwbt` だけ作ってある。
 ほかの 2D は `cmds\build.bat -All2d` で作る (`doc/build.md`)。
 
 ## 入れ方と使い方

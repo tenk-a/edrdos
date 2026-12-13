@@ -6,7 +6,7 @@ param(
     [string]$ConsBin = ''
 )
 # Build Enhanced DR-DOS and the FM-11 disk images on Windows: fm11\diskimage\ed*.d77, ed11dwhd.img
-#   build.ps1          (2D: ed10base ed10bas2 only)      build.ps1 -All2d   also ed10xtdv ed10wddv ed10dsk2 ed10dsk3 ed10dwbt
+#   build.ps1          (2D: ed10base ed10bas2 ed10dwbt only)      build.ps1 -All2d   also ed10xtdv ed10wddv ed10dsk2 ed10dsk3
 # In PATH: wmake wcc wasm (Open Watcom v2), jwasm, git; nasm and g++ for 86\fm11bios (not with -NoBios).
 # Before: the MS-DOS 4.0 build (86\MS-DOS), 86\VZ-Misc, tools\dskimg (FM11), tools\mkdwdisk (cmds\mkdwdisk.exe),
 # machine\fm-11\romsave (dos); 86\kkfep and 86\infozip are put on the disks when they are built.
@@ -212,7 +212,7 @@ Put (@('IO.SYS', 'MSDOS.SYS', 'COMMAND.COM', 'COUNTRY.SYS', 'LICENSE', 'LICENSE.
      @("$i\tool\FMDW.SYS", "$i\tool\DWTIME.COM", "$si\dwbt\AUTOEXEC.BAT", 'src\image\dwbt\CONFIG.SYS', 'src\image\dwbt\README.TXT')) $f
 Copy-Item $f "$i\ed11dwbt" -Recurse
 B11 ed11dwbt
-if ($All2d) { B10 ed10dwbt }
+B10 ed10dwbt
 
 # the root: README.TXT, LICENSE.TXT; DOS\: COMMAND.COM, COUNTRY.SYS, the MS-DOS 4.0 commands;
 # CMDS\: the added commands, their notes (Shift-JIS); VZ\
@@ -241,7 +241,8 @@ Drop $f @('IO.SYS', 'MSDOS.SYS', 'CONFIG.SYS', 'README.TXT', 'LICENSE', 'LICENSE
 $f = "$i\hostcmds"
 Put (@("$i\base\FM11MODE.COM", "$i\base\FMNLS.SYS", "$i\tool\FMDW.SYS", "$i\tool\DWTIME.COM") +
      @(Get-ChildItem "$i\tool\*.EXE" | ForEach-Object FullName)) $f
-if ($haveKk) { Put @("$kk\KKFEP.COM", "$kk\KKFEP.SYS") $f }
+if ($haveKk) { Put @("$kk\KKFEP.COM", "$kk\KKFEP.SYS", "$kk\KKFEP.TXT", "$kk\KKDIC.TXT") $f }
+if ($haveIz) { Put @("$iz\UNZIP.LIC", "$iz\ZIP.LIC") $f }
 $docs = @(@('FM11BIOS', "$fb\README.md"), @('DSKIMG', "$top\tools\dskimg\README.md"),
           @('ROMSAVE', "$top\machine\fm-11\romsave\README.md"))
 if ($haveKk) { $docs += , @('KKFEP', "$root\..\kkfep\README.md") }
@@ -259,7 +260,7 @@ if (Test-Path "$kk\KKDIC.DIC") { Put @("$kk\KKDIC.DIC") $f }
 Sjis "$si\msdos\MEMO.TXT" "$m\$i\hostvz\MEMO.TXT"
 Run $mkdw (@('diskimage/ed11dwhd.img') + (Sorted 'bin/image/host') + @('--dir', 'DOS') + (Sorted 'bin/image/hostdos') +
            @('--dir', 'CMDS') + (Sorted 'bin/image/hostcmds') + @('--dir', 'VZ') +
-           @((Sorted 'bin/image/vz') | Where-Object { $_ -notmatch '/LICENSE$' }) + @('bin/image/hostvz/MEMO.TXT'))
+           (Sorted 'bin/image/vz') + @('bin/image/hostvz/MEMO.TXT'))
 
 Get-ChildItem diskimage\*.d77, diskimage\*.img | ForEach-Object { '{0,9} {1}' -f $_.Length, $_.Name }
 'edrdos: done'

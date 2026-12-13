@@ -9,7 +9,7 @@ EDR-DOS 側の作り。ステージ 0、BIOS シム、FMDW.SYS など MS-DOS 4.0
   `fm11/diskimage/` に作る。
   - 2HD (1024 バイトセクタ): `ed11base` `ed11xtdv` `ed11wddv` `ed11dwbt`
   - 2D: `ed10base` `ed10bas2` `ed10xtdv` `ed10wddv` `ed10dsk2` `ed10dwbt`
-    (`ed10base` 以外は `build.bat -All2d` のときだけ)
+    (`ed10base` `ed10bas2` `ed10dwbt` 以外は `build.bat -All2d` のときだけ)
   - DriveWire のホスト側のイメージ `ed11dwhd.img`
   (中身は `diskimage/README.md`)
 - シムは MS-DOS 版の統合シムをそのまま使う。EDR-DOS のものは、ブートセクタ

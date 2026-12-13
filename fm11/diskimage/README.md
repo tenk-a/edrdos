@@ -5,7 +5,7 @@ FM-11 (8088) 用 Enhanced DR-DOS のディスクイメージ。
 (`ed` + 機種 `11` = 2HD / `10` = 2D + 内容)。形式は d77。
 `cmds\build.bat` が作る。組みは MS-DOS の移植のディスクイメージと
 同じ (生イメージは作らない)。
-2D は `ed10base` `ed10bas2` だけ作り、
+2D は `ed10base` `ed10bas2` `ed10dwbt` だけ作り、
 ほかの 2D は `cmds\build.bat -All2d` で作る。
 
 | 名前                                          | 内容                                                                                                      |
@@ -55,6 +55,7 @@ FM-11 (8088) 用 Enhanced DR-DOS のディスクイメージ。
   - `DOS\`: COMMAND.COM、COUNTRY.SYS、MS-DOS 4.0 のコマンド
   - `CMDS\`: FM11MODE FMNLS FMDW.SYS DWTIME、DSKIMG 一式と FORMAT SYS、
     ZIP UNZIP (Info-ZIP)、SAVESUB SAVEBIOS RS232T FMC、cons の見本、
-    KKFEP と全部入りの辞書、説明 (`FM11BIOS.MD` `DSKIMG.MD` `ROMSAVE.MD`
+    KKFEP と全部入りの辞書、そのライセンス文 (`ZIP.LIC` `UNZIP.LIC`
+    `KKFEP.TXT` `KKDIC.TXT`)、説明 (`FM11BIOS.MD` `DSKIMG.MD` `ROMSAVE.MD`
     `KKFEP.MD` `INFOZIP.MD`。Shift-JIS)
-  - `VZ\`: VZ Editor (`LICENSE` は LICENSE.TXT に入れる)、`MEMO.TXT`
+  - `VZ\`: VZ Editor (その `LICENSE` も)、`MEMO.TXT`
