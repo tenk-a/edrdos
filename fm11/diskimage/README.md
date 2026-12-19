@@ -1,6 +1,6 @@
 # diskimage
 
-FM-11 (8088) 用 Enhanced DR-DOS のディスクイメージ。
+FM-11 用 Enhanced DR-DOS のディスクイメージ。
 名前と組みは fm-7-11-misc の `doc/diskimage.md` に従う
 (`ed` + 機種 `11` = 2HD / `10` = 2D + 内容)。形式は d77。
 `cmds\build.bat` が作る。組みは MS-DOS の移植のディスクイメージと
@@ -28,17 +28,18 @@ FM-11 (8088) 用 Enhanced DR-DOS のディスクイメージ。
 - CONFIG.SYS: 構成の行をコメントで並べたもの。
   `COUNTRY=081,437,\COUNTRY.SYS` (日付は年-月-日)、
   `VERSION=4.0` (MS-DOS 4.0 のコマンドが版を調べるため)、`DEVICE=FMNLS.SYS`。
-  xtdv / wddv は `DEVICE=FMDW.SYS` も
+  xtdv / wddv は `DEVICE=FMDW.SYS` も。
+  base 以外は `DEVICE=FMHD.SYS` を REM を付けて書いてある
 - base: MS-DOS 4.0 のコマンド (FORMAT、SYS、EDLIN、BACKUP、DISKCOPY は無い)。
   AUTOEXEC.BAT は無い。2D 版の 1 枚目は ASSIGN CHKDSK DEBUG FIND LABEL MEM MODE
   MORE SORT TREE、残りは 2 枚目
 - xtdv / wddv: base に `FMDW.SYS` `DWTIME` `AUTOEXEC.BAT` (MS-DOS 版と同じ)、
-  `DSKIMG_R/W` `DSKCPY` `DSKFMT` `FORMAT` `SYS`、
+  `FMHD.SYS` `FMHDFMT`、`DSKIMG_R/W` `DSKCPY` `DSKFMT` `FORMAT` `SYS`、
   Info-ZIP の `ZIP` `UNZIP` と許諾 `ZIP.LIC` `UNZIP.LIC`
   (`86/infozip` がビルドしてあるとき)、`KKFEP.COM` `KKFEP.SYS`、
   許諾 `KKFEP.TXT` (zlib) と `KKDIC.TXT`、辞書 `KKDIC.DIC` (96KB 版)、
   `VZ\` (VZ Editor)。2D 版の 1 枚目は OS、FM11MODE、FMNLS、FMDW.SYS、
-  FMANSI.SYS、DWTIME、DSKIMG_R/W、KKFEP.COM、
+  FMANSI.SYS、DWTIME、FMHD.SYS、FMHDFMT、DSKIMG_R/W、KKFEP.COM、
   KKFEP.TXT (容量の都合でほかのコマンドは無い)。
   2 枚目 `ed10dsk2` は VZ 一式と辞書 64KB 版。
   3 枚目 `ed10dsk3` は FORMAT、SYS、DSKCPY、DSKFMT、
@@ -46,16 +47,17 @@ FM-11 (8088) 用 Enhanced DR-DOS のディスクイメージ。
 - ed11xtdv / ed11wddv は Info-ZIP を入れるために VZUS と APPEND COMP DISKCOMP
   EXE2BIN JOIN NLSFUNC PRINT RECOVER REPLACE RESTORE SHARE SUBST FC MODE を
   抜く
-- dwbt: OS、FM11MODE、FMNLS、FMDW.SYS、DWTIME、
+- dwbt: OS、FM11MODE、FMNLS、FMDW.SYS、DWTIME、FMHD.SYS、FMHDFMT、
   CONFIG.SYS (`REM FM11=XT DOSV FD2`)、AUTOEXEC.BAT、README.TXT、ライセンス
 - ed11dwhd.img: 次のフォルダに分けて入れる
   (dwbt の AUTOEXEC.BAT は PATH A:\;C:\DOS;C:\CMDS;C:\VZ)
   - ルート: README.TXT、LICENSE.TXT (入っているソフトの名前とライセンスの一覧、
     それぞれのライセンス文。Shift-JIS)
   - `DOS\`: COMMAND.COM、COUNTRY.SYS、MS-DOS 4.0 のコマンド
-  - `CMDS\`: FM11MODE FMNLS FMDW.SYS DWTIME、DSKIMG 一式と FORMAT SYS、
-    ZIP UNZIP (Info-ZIP)、SAVESUB SAVEBIOS RS232T FMC、cons の見本、
-    KKFEP と全部入りの辞書、そのライセンス文 (`ZIP.LIC` `UNZIP.LIC`
-    `KKFEP.TXT` `KKDIC.TXT`)、説明 (`FM11BIOS.MD` `DSKIMG.MD` `ROMSAVE.MD`
-    `KKFEP.MD` `INFOZIP.MD`。Shift-JIS)
+  - `CMDS\`: FM11MODE FMNLS FMDW.SYS DWTIME FMHD.SYS FMHDFMT、
+    DSKIMG 一式と FORMAT SYS、ZIP UNZIP (Info-ZIP)、
+    SAVESUB SAVEBIOS RS232T FMC、cons の見本、KKFEP と全部入りの辞書、
+    そのライセンス文 (`ZIP.LIC` `UNZIP.LIC` `KKFEP.TXT` `KKDIC.TXT`)、
+    説明 (`FM11BIOS.MD` `DSKIMG.MD` `ROMSAVE.MD` `KKFEP.MD` `INFOZIP.MD`。
+    Shift-JIS)
   - `VZ\`: VZ Editor (その `LICENSE` も)、`MEMO.TXT`

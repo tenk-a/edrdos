@@ -1,11 +1,10 @@
 # FM-11 Enhanced DR-DOS のビルド
 
-DOS 本体はこのリポジトリの上位 (`drbio` `drdos` `command`) を無改造で
-ビルドする。ここにあるのはビルド手順とディスクイメージの組み立てだけ。
+DOS 本体は `drbio` `drdos` `command` をそのままビルドする。
 
 fm-7-11-misc (github.com/tenk-a/fm-7-11-misc) の `86/edrdos` に置いて作る。
 ツールの入れ方と、全部をまとめて作る手順 (`cmds\all.bat`) は、
-fm-7-11-misc の `doc/build.md`。
+fm-7-11-misc の `doc/build_msdos.md`。
 
 ## ツール
 - Windows の PowerShell、git、NASM、MinGW-w64 の g++ (PATH に置く)。
@@ -29,8 +28,7 @@ fm-7-11-misc の `doc/build.md`。
 cmds\build.bat          このフォルダ (fm11) で
 cmds\build.bat -All2d   ほかの 2D のディスクイメージも
 ```
-- `diskimage/` にディスクイメージを作る。シムを変えたときも、
-  これを流すだけで新しいシムのイメージになる。
+- `diskimage/` にディスクイメージを作る。
 - `-NoBios` でシムを、`-NoKernel` で DOS 本体を作り直さない。
 - カーネルは `COMPRESSED=0` (79 KB)。理由は `tec_memo.md`。
 

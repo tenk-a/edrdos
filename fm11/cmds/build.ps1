@@ -111,7 +111,8 @@ $f = "$i\base"
 Put @("$root\bin\kernel.sys") $f 'IO.SYS'
 [IO.File]::WriteAllBytes("$m\$f\MSDOS.SYS", [Text.Encoding]::ASCII.GetBytes("EDR-DOS placeholder`r`n"))
 Put @("$root\bin\command.com", "$root\bin\country.sys", "$root\license.htm", "$MsDos\LICENSE",
-      "$fb\bin\dos\FM11MODE.COM", "$fb\bin\dos\FMNLS.SYS", 'src\image\base\CONFIG.SYS', 'src\image\base\README.TXT') $f
+      "$fb\bin\dos\FM11MODE.COM", "$fb\bin\dos\FMNLS.SYS",
+      'src\image\base\CONFIG.SYS', 'src\image\base\README.TXT') $f
 $s = "$MsDos\v4.0\src\CMD"
 foreach ($d in 'APPEND ASSIGN ATTRIB CHKDSK COMP DEBUG DISKCOMP EXE2BIN FC FIND JOIN LABEL MEM MODE MORE NLSFUNC PRINT RECOVER REPLACE RESTORE SHARE SORT SUBST TREE XCOPY'.Split(' ')) {
     if (Test-Path "$s\$d\$d.COM") { Put @("$s\$d\$d.COM") $f } else { Put @("$s\$d\$d.EXE") $f }
@@ -128,9 +129,10 @@ Join2 @("$v\VZ-IBM\VZIBMJ.DEF", "$vm\src\AXFM.DEF") "$m\$z\VZIBMJ.DEF"
 Put @("$v\VZ-IBM\VZFL.DEF", "$v\LICENSE") $z
 Sjis "$v\README.md" "$m\$z\README.MD"
 
-# tool: the files that xtdv / wddv add to the base: DriveWire, dskimg with FORMAT SYS, Info-ZIP and kkfep (when they are built)
+# tool: the files that xtdv / wddv add to the base: DriveWire, the hard disk tools, dskimg with FORMAT SYS, Info-ZIP and
+# kkfep (when they are built)
 $f = "$i\tool"
-foreach ($n in 'FMDW.SYS', 'FMANSI.SYS', 'DWTIME.COM') { Put @("$fb\bin\dos\$n") $f }
+foreach ($n in 'FMDW.SYS', 'FMANSI.SYS', 'DWTIME.COM', 'FMHD.SYS', 'FMHDFMT.COM') { Put @("$fb\bin\dos\$n") $f }
 foreach ($n in 'DSKIMG_R', 'DSKIMG_W', 'DSKCPY', 'DSKFMT', 'FORMAT', 'SYS') { Put @("$top\tools\dskimg\bin\FM11\$n.exe") $f }
 if ($haveKk) { Put @("$kk\KKFEP.COM", "$kk\KKFEP.SYS", "$kk\KKFEP.TXT", "$kk\KKDIC.TXT") $f }
 if ($haveIz) { Put @("$iz\UNZIP.EXE", "$iz\UNZIP.LIC", "$iz\ZIP.EXE", "$iz\ZIP.LIC") $f }
@@ -177,7 +179,7 @@ if ($All2d) {
     foreach ($p in @(@('ed10xtdv', 'ed11xtdv'), @('ed10wddv', 'ed11wddv'))) {
         $f = "$i\$($p[0])"
         NewDir $f
-        foreach ($n in 'IO.SYS MSDOS.SYS COMMAND.COM COUNTRY.SYS CONFIG.SYS README.TXT LICENSE LICENSE.HTM FM11MODE.COM FMNLS.SYS FMDW.SYS FMANSI.SYS DWTIME.COM DSKIMG_R.EXE DSKIMG_W.EXE KKFEP.COM KKFEP.TXT'.Split(' ')) {
+        foreach ($n in 'IO.SYS MSDOS.SYS COMMAND.COM COUNTRY.SYS CONFIG.SYS README.TXT LICENSE LICENSE.HTM FM11MODE.COM FMNLS.SYS FMDW.SYS FMANSI.SYS DWTIME.COM FMHD.SYS FMHDFMT.COM DSKIMG_R.EXE DSKIMG_W.EXE KKFEP.COM KKFEP.TXT'.Split(' ')) {
             if (Test-Path "$i\$($p[1])\$n") { Put @("$i\$($p[1])\$n") $f }
         }
         Put @("$si\xtdv2d\AUTOEXEC.BAT") $f
@@ -209,7 +211,7 @@ $f = "$i\ed10dwbt"
 NewDir $f
 Put (@('IO.SYS', 'MSDOS.SYS', 'COMMAND.COM', 'COUNTRY.SYS', 'LICENSE', 'LICENSE.HTM', 'FM11MODE.COM', 'FMNLS.SYS' |
        ForEach-Object { "$i\base\$_" }) +
-     @("$i\tool\FMDW.SYS", "$i\tool\DWTIME.COM", "$si\dwbt\AUTOEXEC.BAT", 'src\image\dwbt\CONFIG.SYS', 'src\image\dwbt\README.TXT')) $f
+     @("$i\tool\FMHD.SYS", "$i\tool\FMHDFMT.COM", "$i\tool\FMDW.SYS", "$i\tool\DWTIME.COM", "$si\dwbt\AUTOEXEC.BAT", 'src\image\dwbt\CONFIG.SYS', 'src\image\dwbt\README.TXT')) $f
 Copy-Item $f "$i\ed11dwbt" -Recurse
 B11 ed11dwbt
 B10 ed10dwbt
@@ -220,7 +222,7 @@ $f = "$i\host"
 Put @("$i\ed10dwbt\README.TXT") $f
 $lic = @(@('Enhanced DR-DOS (COMMAND.COM, COUNTRY.SYS)', 'license.htm of EDR-DOS', "$root\license.htm", 'html'),
          @('the MS-DOS 4.0 commands (DOS\)', 'MIT License', "$MsDos\LICENSE"),
-         @('FM11MODE FMNLS FMDW DWTIME FMC (86/fm11bios)', 'zlib License', "$fb\LICENSE"),
+         @('FM11MODE FMNLS FMDW DWTIME FMHD FMHDFMT FMC (86/fm11bios)', 'zlib License', "$fb\LICENSE"),
          @('FORMAT SYS DSKIMG_R DSKIMG_W DSKCPY DSKFMT (tools/dskimg)', 'zlib License', "$top\tools\LICENSE"))
 if ($haveKk) {
     $lic += , @('KKFEP', 'zlib License', "$kk\KKFEP.TXT")
@@ -239,7 +241,7 @@ $f = "$i\hostdos"
 Copy-Item "$i\base\*" $f
 Drop $f @('IO.SYS', 'MSDOS.SYS', 'CONFIG.SYS', 'README.TXT', 'LICENSE', 'LICENSE.HTM', 'FM11MODE.COM', 'FMNLS.SYS')
 $f = "$i\hostcmds"
-Put (@("$i\base\FM11MODE.COM", "$i\base\FMNLS.SYS", "$i\tool\FMDW.SYS", "$i\tool\DWTIME.COM") +
+Put (@("$i\base\FM11MODE.COM", "$i\base\FMNLS.SYS", "$i\tool\FMHD.SYS", "$i\tool\FMHDFMT.COM", "$i\tool\FMDW.SYS", "$i\tool\DWTIME.COM") +
      @(Get-ChildItem "$i\tool\*.EXE" | ForEach-Object FullName)) $f
 if ($haveKk) { Put @("$kk\KKFEP.COM", "$kk\KKFEP.SYS", "$kk\KKFEP.TXT", "$kk\KKDIC.TXT") $f }
 if ($haveIz) { Put @("$iz\UNZIP.LIC", "$iz\ZIP.LIC") $f }

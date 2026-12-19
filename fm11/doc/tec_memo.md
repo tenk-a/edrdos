@@ -21,17 +21,18 @@ EDR-DOS 側の作り。ステージ 0、BIOS シム、FMDW.SYS など MS-DOS 4.0
   (xt: `XT DOSV`、wide: `DOSV DOSV`)、ほかは `REM REM FM11=...`
   (先頭の REM を消すとその構成になる)。`DEVICE=FMDW.SYS`
   (DriveWire のディスク E:) と `DEVICE=FMNLS.SYS` を入れてある。
+  base 以外は `DEVICE=FMHD.SYS` (ハードディスク) を REM を付けて書いてある。
   `VERSION=4.0` が無いと、MS-DOS 4.0 のコマンドは「Incorrect DOS version」で
   止まる。
 - AUTOEXEC.BAT (xtdv / wddv、dwbt) は MS-DOS 版と同じ
   (`@ECHO OFF`、`DWTIME`、ホストが答えないときだけ `DATE` / `TIME`)。
   base には無い。
 - 入っているファイル: EDR のカーネル (IO.SYS)、MSDOS.SYS (中身の無い置き物)、
-  COMMAND.COM、COUNTRY.SYS、LICENSE.HTM (EDR-DOS)、LICENSE
-  (MS-DOS 4.0 のコマンド、MIT)、MS-DOS 4.0 のコマンド (FORMAT、SYS、EDLIN、
-  BACKUP、DISKCOPY を除く)、FM11MODE、FMNLS。xtdv / wddv には MS-DOS 版の
-  ディスクと同じく FMDW.SYS、DWTIME、DSKIMG_R/W、DSKCPY、DSKFMT、KKFEP と
-  `VZ\` の VZ Editor も入る。
+  COMMAND.COM、COUNTRY.SYS、LICENSE.HTM (EDR-DOS)、
+  LICENSE (MS-DOS 4.0 のコマンド、MIT)、MS-DOS 4.0 のコマンド (FORMAT、SYS、
+  EDLIN、BACKUP、DISKCOPY を除く)、FM11MODE、FMNLS。
+  xtdv / wddv には MS-DOS 版のディスクと同じく FMDW.SYS、DWTIME、FMHD.SYS、
+  FMHDFMT、DSKIMG_R/W、DSKCPY、DSKFMT、KKFEP と `VZ\` の VZ Editor も入る。
   2D の 1 枚目には DSKCPY が無い (EDR のファイルで 156KB)。
   FORMAT.EXE と SYS.EXE (IO.SYS = EDR のカーネル、MSDOS.SYS = 置き物、
   COMMAND.COM を写す) は xtdv / wddv にあり、base には無い。
@@ -64,7 +65,6 @@ EDR-DOS 側の作り。ステージ 0、BIOS シム、FMDW.SYS など MS-DOS 4.0
   起動ディスク (mkfm11dos) を
   `MS-DOS/v4.0-FM11/build/tools/simdos --ram KB --stype 'date\rtime\rmemf\r'`
   で動かす (比べるときは同じディスクを MS-DOS のファイルで)。
-- 試していないもの: 2D のドライブとドライブ B、実機、EDR の FORMAT / SYS。
 
 ## メモリ
 simdos `--ram KB`、WIDE SERIAL、MEMF.COM = いちばん大きい空き。
@@ -86,9 +86,9 @@ simdos `--ram KB`、WIDE SERIAL、MEMF.COM = いちばん大きい空き。
   (1 = MFM、0 = FM)。FM なのはブートトラック (シリンダ 0、サイド 0、
   128 バイトセクタ) だけ。MS-DOS 版のシム (fmboot.asm、fmbios.asm の
   `fdcunit`) が 256 バイト (MFM) のセクタで bit 6 を立てる。
-  edrboot.asm はシムの INT 13h で読むので、手を入れる所は無い。
+  edrboot.asm はシムの INT 13h で読む。
 
 ## 実機のハードウェアの扱い
-- FDC、サブ CPU、8259 の扱いは、シムとステージ 0 が 8088 のブート ROM と
+- FDC、サブ CPU、8259 の扱いは、シムとステージ 0 がブート ROM と
   同じにしている (`86/fm11bios/doc/tec_memo.md`)。edrboot.asm はシムの
   INT 13h で読み、`fm11\cmds\build.bat` が今のシムをイメージに入れる。

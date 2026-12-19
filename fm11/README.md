@@ -1,12 +1,11 @@
-# Enhanced DR-DOS for the FM-11 (8088)
+# Enhanced DR-DOS for the FM-11 EX/BS
 
-Enhanced DR-DOS (SvarDOS/edrdos) の FM-11 EX/BS (8088) 移植版。  
-起動部、IBM PC の ROM BIOS の代わりをする常駐部 (BIOS シム)、
-付属のコマンド (FM11MODE、FMNLS、FMDW.SYS など) は MS-DOS 4.0 版と同じもの
-(fm-7-11-misc の `86/fm11bios`) で、DOS 本体だけが EDR-DOS。
+Enhanced DR-DOS (SvarDOS/edrdos) の FM-11 EX/BS 移植版。  
+DOS 本体のほかは MS-DOS 4.0 版と同じものを使う
+(fm-7-11-misc の `86/fm11bios`)。
 
 ## ディスクイメージ
-`diskimage/` に d77 形式で作る。名前は `ed` + `11` (2HD) / `10` (2D) + 内容。
+`diskimage/` に d77 形式で作る。`ed11` が 2HD、`ed10` が 2D。
 中身は [diskimage/README.md](diskimage/README.md)。
 
 | 名前                    | 内容                                                              |
@@ -24,11 +23,8 @@ MS-DOS 4.0 版と同じ
 (fm-7-11-misc の `86/MS-DOS/v4.0-FM11` の `README.md` と `MANUAL.md`)。
 違う所は次のとおり。
 
-- CONFIG.SYS に `COUNTRY=081,437,\COUNTRY.SYS` (日付は年-月-日、24 時間制) と
-  `VERSION=4.0` が入っている。`VERSION=4.0` は MS-DOS 4.0 のコマンドのためで、
-  外すと "Incorrect DOS version" で止まる。
-- `CHCP 932` / `CHCP 437` 以外のコードページは、
-  EDR-DOS 自身のメッセージで断られる。
+- CONFIG.SYS の `VERSION=4.0` を外すと、MS-DOS 4.0 のコマンドが
+  "Incorrect DOS version" で止まる。
 - 基本のディスクに FORMAT、SYS、EDLIN、BACKUP、DISKCOPY は無い。
   ツール入りのディスクには FORMAT と SYS がある。
 
