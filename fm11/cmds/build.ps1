@@ -1,14 +1,17 @@
 param(
     [switch]$All2d,
+    [switch]$Hd,
     [switch]$NoBios,
     [switch]$NoKernel,
     [string]$MsDos = '',
     [string]$ConsBin = ''
 )
-# Build Enhanced DR-DOS and the FM-11 disk images on Windows: fm11\diskimage\ed*.d77, ed11dwhd.img
+# Build Enhanced DR-DOS and the FM-11 disk images on Windows: fm11\diskimage\ed*.d77, ed11_hdd.img
 #   build.ps1          (2D: ed10base ed10bas2 ed10dwbt only)      build.ps1 -All2d   also ed10xtdv ed10wddv ed10dsk2 ed10dsk3
+#   build.ps1 -Hd      after build.ps1, without a new kernel: ed11hdbt.d77 (ed11xtdv with FMHDFMT.COM, the floppy that makes
+#                      a hard disk a boot disk)
 # In PATH: wmake wcc wasm (Open Watcom v2), jwasm, git; nasm and g++ for 86\fm11bios (not with -NoBios).
-# Before: the MS-DOS 4.0 build (86\MS-DOS), 86\VZ-Misc, tools\dskimg (FM11), tools\mkdwdisk (cmds\mkdwdisk.exe),
+# Before: the MS-DOS 4.0 build (86\MS-DOS), 86\VZ-Misc, tools\dskimg (FM11),
 # machine\fm-11\romsave (dos); 86\kkfep and 86\infozip are put on the disks when they are built.
 $ErrorActionPreference = 'Stop'
 $m = Split-Path $PSScriptRoot
@@ -79,6 +82,7 @@ function Sorted {
     $l.ToArray()
 }
 
+if ($Hd) { $NoKernel = $true }
 if (-not $NoBios) { & "$fb\bld\build.ps1" | Out-Null }
 Set-Location $root
 if (-not $NoKernel) {
@@ -89,11 +93,26 @@ if (-not $NoKernel) {
 }
 Set-Location $m
 $mk = "$fb\cmds\mkfm11dos.exe"
-$mkdw = "$top\cmds\mkdwdisk.exe"
-foreach ($f in $mk, $mkdw, "$root\bin\kernel.sys", "$root\bin\command.com", "$root\bin\country.sys") {
+foreach ($f in $mk, "$root\bin\kernel.sys", "$root\bin\command.com", "$root\bin\country.sys") {
     if (-not (Test-Path $f)) { throw "no $f" }
 }
 $si = "$MsDos\v4.0-FM11\src\image"
+# HdFmt OUT: FMHDFMT.COM, the program of 86\fm11bios and the first sectors of a hard disk that boots
+$hb = @('--stage0', "$fb\bin\unified\fmboothd.bin", '--msboot', "$fb\bin\boot\edrboot.bin", '--shim', "$fb\bin\unified\fmbios.bin")
+function HdFmt { param([string]$Out) Run $mk (@('hdfmt', $Out, '--prog', "$fb\bin\dos\FMHDFMT.STB") + $hb) }
+if ($Hd) {
+    $i = 'bin\image'
+    if (-not (Test-Path "$i\ed11xtdv\IO.SYS")) { throw "no $i\ed11xtdv (run build.ps1 without -Hd first)" }
+    if (Test-Path "$i\ed11hdbt") { Remove-Item "$i\ed11hdbt" -Recurse -Force -Confirm:$false }
+    Copy-Item "$i\ed11xtdv" "$i\ed11hdbt" -Recurse
+    HdFmt 'build/FMHDFMT.COM'
+    Put @('build\FMHDFMT.COM') "$i\ed11hdbt"
+    Run $mk @('build', 'build/ed11hdbt.img', '--sector1024', '--stage0', "$fb\bin\unified\fmboot.bin", '--msboot', "$fb\bin\boot\edrboot.bin",
+              '--shim', "$fb\bin\unified\fmbios.bin", '--tree', 'bin/image/ed11hdbt')
+    Run $mk @('d77', 'build/ed11hdbt.img', 'diskimage/ed11hdbt.d77')
+    'edrdos: done'
+    exit 0
+}
 $kk = "$root\..\kkfep\bin"
 $iz = "$root\..\infozip\bin"
 $haveKk = Test-Path "$kk\KKFEP.COM"
@@ -132,7 +151,9 @@ Sjis "$v\README.md" "$m\$z\README.MD"
 # tool: the files that xtdv / wddv add to the base: DriveWire, the hard disk tools, dskimg with FORMAT SYS, Info-ZIP and
 # kkfep (when they are built)
 $f = "$i\tool"
-foreach ($n in 'FMDW.SYS', 'FMANSI.SYS', 'DWTIME.COM', 'FMHD.SYS', 'FMHDFMT.COM') { Put @("$fb\bin\dos\$n") $f }
+foreach ($n in 'FMDW.SYS', 'FMANSI.SYS', 'DWTIME.COM', 'FMHD.SYS') { Put @("$fb\bin\dos\$n") $f }
+HdFmt 'build/FMHDFMT.COM'
+Put @('build\FMHDFMT.COM') $f
 foreach ($n in 'DSKIMG_R', 'DSKIMG_W', 'DSKCPY', 'DSKFMT', 'FORMAT', 'SYS') { Put @("$top\tools\dskimg\bin\FM11\$n.exe") $f }
 if ($haveKk) { Put @("$kk\KKFEP.COM", "$kk\KKFEP.SYS", "$kk\KKFEP.TXT", "$kk\KKDIC.TXT") $f }
 if ($haveIz) { Put @("$iz\UNZIP.EXE", "$iz\UNZIP.LIC", "$iz\ZIP.EXE", "$iz\ZIP.LIC") $f }
@@ -145,8 +166,11 @@ function B11 {
               '--shim', "$fb\bin\unified\fmbios.bin", '--sector1024', '--tree', "bin/image/$Name")
     Run $mk @('d77', "build/$Name.img", "diskimage/$Name.d77") | Out-Null
 }
+# (on the 2D boot disks but ed10dwbt there is room only for FMHDFMT without the boot code)
 function B10 {
     param([string]$Name)
+    $h = "bin/image/$Name/FMHDFMT.COM"
+    if ($Name -ne 'ed10dwbt' -and (Test-Path $h)) { Copy-Item "$fb\bin\dos\FMHDFMT.STB" $h -Force }
     Run $mk @('build', "build/$Name.2d", '--2d', '--stage0', "$fb\bin\unified\fmboot2d.bin", '--msboot',
               "$fb\bin\boot\edrboot.bin", '--shim', "$fb\bin\unified\fmbios.bin", '--tree', "bin/image/$Name")
     Run $mk @('d77', "build/$Name.2d", "diskimage/$Name.d77") | Out-Null
@@ -206,7 +230,7 @@ foreach ($n in 'IO.SYS MSDOS.SYS COMMAND.COM COUNTRY.SYS CONFIG.SYS README.TXT L
 B10 ed10base
 D10 ed10bas2
 
-# dwbt: the boot disk for the DriveWire disk C: (REM FM11=... FD2); the host image ed11dwhd.img (30MB) has the rest
+# dwbt: the boot disk for the DriveWire disk C: (REM FM11=... FD2); ed11_hdd.img has the rest
 $f = "$i\ed10dwbt"
 NewDir $f
 Put (@('IO.SYS', 'MSDOS.SYS', 'COMMAND.COM', 'COUNTRY.SYS', 'LICENSE', 'LICENSE.HTM', 'FM11MODE.COM', 'FMNLS.SYS' |
@@ -216,10 +240,11 @@ Copy-Item $f "$i\ed11dwbt" -Recurse
 B11 ed11dwbt
 B10 ed10dwbt
 
-# the root: README.TXT, LICENSE.TXT; DOS\: COMMAND.COM, COUNTRY.SYS, the MS-DOS 4.0 commands;
+# ed11_hdd.img: a hard disk (M2242B, volumes of 30MB and 10MB) that boots, also the DriveWire disk of the others
+# the root: the DOS, CONFIG.SYS AUTOEXEC.BAT README.TXT, LICENSE.TXT; DOS\: COMMAND.COM, COUNTRY.SYS, the MS-DOS 4.0 commands;
 # CMDS\: the added commands, their notes (Shift-JIS); VZ\
 $f = "$i\host"
-Put @("$i\ed10dwbt\README.TXT") $f
+Put @("$i\base\IO.SYS", "$i\base\MSDOS.SYS", "$i\base\COMMAND.COM", 'src\image\hd\CONFIG.SYS', "$si\hd\AUTOEXEC.BAT", 'src\image\hd\README.TXT') $f
 $lic = @(@('Enhanced DR-DOS (COMMAND.COM, COUNTRY.SYS)', 'license.htm of EDR-DOS', "$root\license.htm", 'html'),
          @('the MS-DOS 4.0 commands (DOS\)', 'MIT License', "$MsDos\LICENSE"),
          @('FM11MODE FMNLS FMDW DWTIME FMHD FMHDFMT FMC (86/fm11bios)', 'zlib License', "$fb\LICENSE"),
@@ -241,11 +266,11 @@ $f = "$i\hostdos"
 Copy-Item "$i\base\*" $f
 Drop $f @('IO.SYS', 'MSDOS.SYS', 'CONFIG.SYS', 'README.TXT', 'LICENSE', 'LICENSE.HTM', 'FM11MODE.COM', 'FMNLS.SYS')
 $f = "$i\hostcmds"
-Put (@("$i\base\FM11MODE.COM", "$i\base\FMNLS.SYS", "$i\tool\FMHD.SYS", "$i\tool\FMHDFMT.COM", "$i\tool\FMDW.SYS", "$i\tool\DWTIME.COM") +
+Put (@("$i\base\FM11MODE.COM", "$i\base\FMNLS.SYS", "$i\tool\FMHD.SYS", "$i\tool\FMHDFMT.COM", "$i\tool\FMDW.SYS", "$i\tool\FMANSI.SYS", "$i\tool\DWTIME.COM") +
      @(Get-ChildItem "$i\tool\*.EXE" | ForEach-Object FullName)) $f
 if ($haveKk) { Put @("$kk\KKFEP.COM", "$kk\KKFEP.SYS", "$kk\KKFEP.TXT", "$kk\KKDIC.TXT") $f }
 if ($haveIz) { Put @("$iz\UNZIP.LIC", "$iz\ZIP.LIC") $f }
-$docs = @(@('FM11BIOS', "$fb\README.md"), @('DSKIMG', "$top\tools\dskimg\README.md"),
+$docs = @(@('FM11BIOS', "$fb\doc\usage.md"), @('DSKIMG', "$top\tools\dskimg\README.md"),
           @('ROMSAVE', "$top\machine\fm-11\romsave\README.md"))
 if ($haveKk) { $docs += , @('KKFEP', "$root\..\kkfep\README.md") }
 if ($haveIz) { $docs += , @('INFOZIP', "$root\..\infozip\README.md") }
@@ -258,11 +283,14 @@ foreach ($p in @(@('mines', 'MINES'), @('klondike', 'KLONDI'))) {
         if (Test-Path $c) { Put @($c) $f "$($w[1])_$($p[1]).EXE" }
     }
 }
-if (Test-Path "$kk\KKDIC.DIC") { Put @("$kk\KKDIC.DIC") $f }
+foreach ($n in 'KKDIC.DIC', 'KKD96.DIC') { if (Test-Path "$kk\$n") { Put @("$kk\$n") $f } }
 Sjis "$si\msdos\MEMO.TXT" "$m\$i\hostvz\MEMO.TXT"
-Run $mkdw (@('diskimage/ed11dwhd.img') + (Sorted 'bin/image/host') + @('--dir', 'DOS') + (Sorted 'bin/image/hostdos') +
-           @('--dir', 'CMDS') + (Sorted 'bin/image/hostcmds') + @('--dir', 'VZ') +
-           (Sorted 'bin/image/vz') + @('bin/image/hostvz/MEMO.TXT'))
+Copy-Item "$i\host" "$i\ed11_hdd" -Recurse
+Copy-Item "$i\hostdos" "$i\ed11_hdd\DOS" -Recurse
+Copy-Item "$i\hostcmds" "$i\ed11_hdd\CMDS" -Recurse
+Copy-Item "$i\vz" "$i\ed11_hdd\VZ" -Recurse
+Copy-Item "$i\hostvz\*" "$i\ed11_hdd\VZ"
+Run $mk (@('build', 'diskimage/ed11_hdd.img', '--hd=M2242B,30') + $hb + @('--tree', 'bin/image/ed11_hdd'))
 
 Get-ChildItem diskimage\*.d77, diskimage\*.img | ForEach-Object { '{0,9} {1}' -f $_.Length, $_.Name }
 'edrdos: done'

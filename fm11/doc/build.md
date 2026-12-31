@@ -14,8 +14,8 @@ fm-7-11-misc の `doc/build_msdos.md`。
 - fm-7-11-misc の `86/fm11bios` (ステージ 0、BIOS シム、
   EDR-DOS 用のブートセクタ `edrboot.asm`、FMDW.SYS など、mkfm11dos)。
   build.ps1 がその `bld\build.ps1` を呼ぶ。
-- ホスト側のツール `mkdwdisk.exe` は fm-7-11-misc の `cmds/` にあるものを使う
-  (`tools/mkdwdisk` を作って `tools\init.bat`)。
+- ホスト側のツール `dskcnv.exe` は fm-7-11-misc の `cmds/` にあるものを使う
+  (`tools/dskcnv` を作って `tools\init.bat`)。
 - ディスクに入れるもの。先に作っておく:
   fm-7-11-misc の `tools/dskimg` (FM-11 用)、
   `machine/fm-11/romsave` (`bld\build_dos.bat`)、
@@ -27,6 +27,7 @@ fm-7-11-misc の `doc/build_msdos.md`。
 ```
 cmds\build.bat          このフォルダ (fm11) で
 cmds\build.bat -All2d   ほかの 2D のディスクイメージも
+cmds\build.bat -Hd      ed11hdbt.d77 だけ (上のビルドの後)
 ```
 - `diskimage/` にディスクイメージを作る。
 - `-NoBios` でシムを、`-NoKernel` で DOS 本体を作り直さない。

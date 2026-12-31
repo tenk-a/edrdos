@@ -2,6 +2,7 @@ Enhanced DR-DOS (SvarDOS/edrdos) for the FM-11 (8088), on the BIOS shim of the M
 LICENSE.HTM  EDR-DOS.   LICENSE  the MS-DOS 4.0 commands (MIT, Microsoft).
 2HD boot: A: B: 2HD, C: D: 2D.   2D boot: A: B: 2D, C: D: 2HD.
 2D set: the second disk (ed10bas2) has the rest of the commands.
+2D: checked only on the emulator Fm11.exe, not on a real FM-11.
 CONFIG.SYS  REM FM11=[XT | DOSV | WIDE] [RAW | 437 | SJIS | AX | DOSV] [FM] [EX | BS]
             The first line that starts with "REM FM11=" chooses the configuration (none of XT, DOSV, WIDE: WIDE);
             "REM REM FM11=..." lines are off (remove the first REM to choose one).

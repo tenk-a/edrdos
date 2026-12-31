@@ -10,11 +10,16 @@ EDR-DOS 側の作り。ステージ 0、BIOS シム、FMDW.SYS など MS-DOS 4.0
   - 2HD (1024 バイトセクタ): `ed11base` `ed11xtdv` `ed11wddv` `ed11dwbt`
   - 2D: `ed10base` `ed10bas2` `ed10xtdv` `ed10wddv` `ed10dsk2` `ed10dwbt`
     (`ed10base` `ed10bas2` `ed10dwbt` 以外は `build.bat -All2d` のときだけ)
-  - DriveWire のホスト側のイメージ `ed11dwhd.img`
+  - 起動できるハードディスクのイメージ `ed11_hdd.img`
+    (`drivewire-svr` にも流用できる)
   (中身は `diskimage/README.md`)
 - シムは MS-DOS 版の統合シムをそのまま使う。EDR-DOS のものは、ブートセクタ
   (`86/fm11bios/src/edrboot.asm`) と DOS 本体だけ。ブートセクタはシムの
-  INT 13h を BPB の形で読むので、2HD の各形式と 2D のどれでも動く。
+  INT 13h を BPB の形で読むので、2HD の各形式、2D、ハードディスクの
+  どれでも動く。
+- ハードディスクは 4 台まで C: からのドライブになる (シムの INT 13h の
+  ユニット 80h-83h)。カーネルは変えていない。ドライブの表は見つけた区画の
+  数だけ取る。
 - フォルダの作りは MS-DOS 版にそろえる (`build.md`)。
   ビルドに使うツール (Open Watcom、JWasm) は `fm11/thirdparty/`。
 - CONFIG.SYS に構成を並べる。`REM FM11=` で始まる行が使われ
@@ -83,9 +88,9 @@ simdos `--ram KB`、WIDE SERIAL、MEMF.COM = いちばん大きい空き。
 
 ## 2HD の密度
 - 2HD の FDC のサイドのレジスタ FSID ($FD34) の bit 6 が密度
-  (1 = MFM、0 = FM)。FM なのはブートトラック (シリンダ 0、サイド 0、
-  128 バイトセクタ) だけ。MS-DOS 版のシム (fmboot.asm、fmbios.asm の
-  `fdcunit`) が 256 バイト (MFM) のセクタで bit 6 を立てる。
+  (1 = MFM、0 = FM)。2HD の起動ディスクはどのトラックも MFM。
+  ステージ 0 (fmboot.asm) はいつも MFM で読み、シム (fmbios.asm の `fdcunit`)
+  は 128 バイトのセクタだけ FM で読み書きする。
   edrboot.asm はシムの INT 13h で読む。
 
 ## 実機のハードウェアの扱い

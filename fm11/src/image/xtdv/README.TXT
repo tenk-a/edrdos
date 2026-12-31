@@ -17,5 +17,6 @@ To make room the 2HD disks leave out VZUS and APPEND COMP DISKCOMP EXE2BIN JOIN 
 REPLACE RESTORE SHARE SUBST FC MODE (they are on the base disk).
 the other commands are those of MS-DOS 4.0
 HARD DISK   DEVICE=FMHD.SYS in CONFIG.SYS (remove its REM) adds it as a drive.
-            FMHDFMT /F formats a new disk: ALL DATA ON IT IS LOST.
+            FMHDFMT 0 formats a new disk: ALL DATA ON IT IS LOST.
             Checked only on the emulator Fm11.exe, not on a real FM-11.
+2D DISKS    checked only on the emulator Fm11.exe, not on a real FM-11.
